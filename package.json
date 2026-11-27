@@ -1,0 +1,13 @@
+{
+  "name": "preserved-petals-website",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Handmade preserved-flower gift catalogue and WhatsApp enquiries",
+  "scripts": {
+    "preview": "python3 -m http.server 4173 --bind 127.0.0.1",
+    "test": "node qa.cjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.62.1"
+  }
+}

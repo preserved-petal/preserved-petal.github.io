@@ -1,196 +1,60 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" data-theme="botanical">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Preserved Petals — Handcrafted Preserved Flower Art</title>
-<meta name="description" content="Handcrafted gifts and decor made with real preserved flowers. Bookmarks, rakhi, bangles, deity art, corporate gifting and more — made to order.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Fraunces:ital,opsz,wght@1,9..144,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#344c3c">
+  <title>Preserved Petals — A little nature. A lasting memory.</title>
+  <meta name="description" content="Discover real flowers, beautifully preserved in handmade gifts and decor. Browse 87 made-to-order pieces, personalise your keepsake, or enquire about corporate gifting.">
+  <meta property="og:title" content="Preserved Petals — Gifts that hold a little forever">
+  <meta property="og:description" content="Real flowers. Thoughtful gifts. Handcrafted just for you. Explore our collection and create your own keepsake.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&family=Manrope:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/products.js" defer></script>
+  <script src="js/app.js" defer></script>
 </head>
 <body>
-
-<!-- ===== NAV ===== -->
-<header class="site-header" id="siteHeader">
-  <div class="header-inner">
-    <a href="#top" class="brand">
-      <span class="brand-mark">✦</span>
-      <span class="brand-name">Preserved&nbsp;Petals</span>
-    </a>
-    <nav class="main-nav" id="mainNav">
-      <a href="#catalogue">Catalogue</a>
-      <a href="#pricing">Pricing</a>
-      <a href="#how-it-works">How It Works</a>
-      <a href="#contact">Contact</a>
-    </nav>
-    <button class="order-list-btn" id="openCartBtn" aria-label="Open order list">
-      <span class="specimen-icon">⚘</span>
-      <span class="order-list-count" id="cartCount">0</span>
-    </button>
-  </div>
-</header>
-
-<!-- ===== HERO ===== -->
-<section class="hero" id="top">
-  <div class="hero-inner">
-    <p class="eyebrow">Herbarium No. 01 &mdash; Est. 2026</p>
-    <h1 class="hero-title">Flowers, <em>pressed into permanence.</em></h1>
-    <p class="hero-sub">Every piece on this page began as a real flower &mdash; preserved, set in resin or glass, and finished entirely by hand. Nothing here is mass-produced; each order is made specifically for you.</p>
-    <div class="hero-cta">
-      <a href="#catalogue" class="btn btn-primary">Browse the Catalogue</a>
-      <a href="#how-it-works" class="btn btn-ghost">How Ordering Works</a>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="announcement"><span>Real flowers. Handmade keepsakes. Made just for you.</span><a href="#process">Discover the craft</a></div>
+  <header class="header">
+    <div class="nav-wrap container">
+      <a class="brand" href="#home" aria-label="Preserved Petals home"><span class="brand-flower" aria-hidden="true">✿</span><span>Preserved Petals<small>NATURE, BEAUTIFULLY KEPT.</small></span></a>
+      <nav id="navigation" aria-label="Main navigation"><a href="#collection">The collection</a><a href="#occasions">Gift by occasion</a><a href="#business">Corporate gifting</a><a href="#story">Our story</a></nav>
+      <div class="nav-actions"><button class="icon-button" id="search-toggle" aria-label="Search collection" data-icon="search"></button><button class="icon-button saved-button" id="saved-toggle" aria-label="Show saved pieces" data-icon="heart"></button><button class="bag-button" id="bag-toggle" aria-label="Open order list"><span data-icon="bag"></span><span id="bag-count">0</span></button><button class="icon-button menu-button" id="menu-toggle" aria-label="Open menu" aria-controls="navigation" aria-expanded="false" data-icon="menu"></button></div>
     </div>
-  </div>
-  <div class="hero-specimen" aria-hidden="true">
-    <div class="specimen-frame">
-      <img src="images/00003215-PHOTO-2026-07-27-07-52-35.jpg" alt="">
-      <div class="specimen-tag">
-        <span class="specimen-tag-label">Fig. 1</span>
-        <span class="specimen-tag-name">Farewell Keepsake</span>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ===== CATALOGUE ===== -->
-<section class="catalogue" id="catalogue">
-  <div class="section-head">
-    <p class="eyebrow">The Collection</p>
-    <h2>87 pieces, pressed &amp; catalogued</h2>
-    <p class="section-sub">Filter by category, or browse the full herbarium below. Tap any specimen to add it to your order list.</p>
-  </div>
-
-  <div class="filter-row" id="filterRow">
-    <button class="chip active" data-cat="all">All</button>
-    <!-- category chips injected by JS -->
-  </div>
-
-  <div class="grid" id="productGrid"><!-- product cards injected by JS --></div>
-</section>
-
-<!-- ===== PRICING ===== -->
-<section class="pricing" id="pricing">
-  <div class="section-head">
-    <p class="eyebrow">Field Notes</p>
-    <h2>Indicative pricing</h2>
-    <p class="section-sub">Prices are starting points &mdash; the final quote depends on size, flower type, and detailing (real flowers, peacock feather, stones, gold foil, pearls, resin work, premium packaging).</p>
-  </div>
-  <div class="price-table-wrap">
-    <table class="price-table" id="priceTable"><!-- injected by JS --></table>
-  </div>
-  <p class="fine-print">Custom orders take approx. 24&ndash;48 hours for a single-colour piece, longer for multi-colour or heavily detailed work. Please allow <strong>4&ndash;5 days (SLA: 1 week)</strong> after your order is confirmed.</p>
-</section>
-
-<!-- ===== HOW IT WORKS ===== -->
-<section class="how-it-works" id="how-it-works">
-  <div class="section-head">
-    <p class="eyebrow">Process</p>
-    <h2>From order list to doorstep</h2>
-  </div>
-  <ol class="steps">
-    <li>
-      <span class="step-num">01</span>
-      <h3>Build your order list</h3>
-      <p>Add specimens from the catalogue above. This isn't a fixed-price cart &mdash; every piece is made to order, so think of it as a wishlist you'll confirm with us.</p>
-    </li>
-    <li>
-      <span class="step-num">02</span>
-      <h3>Send it to us</h3>
-      <p>Fill in your details on the order slip and send it straight to our WhatsApp. We'll confirm the final price, customisation options, and delivery date within a day.</p>
-    </li>
-    <li>
-      <span class="step-num">03</span>
-      <h3>Pay the advance</h3>
-      <p>Once confirmed, pay a booking advance via UPI and share the screenshot on WhatsApp to lock in your order.</p>
-    </li>
-    <li>
-      <span class="step-num">04</span>
-      <h3>We craft &amp; deliver</h3>
-      <p>Your piece is hand-finished within the SLA and shipped or hand-delivered, with the balance due on delivery.</p>
-    </li>
-  </ol>
-</section>
-
-<!-- ===== CONTACT / FOOTER ===== -->
-<footer class="site-footer" id="contact">
-  <div class="footer-inner">
-    <div class="footer-brand">
-      <p class="brand-name footer-brand-name">Preserved&nbsp;Petals</p>
-      <p>Handcrafted preserved-flower gifts &amp; decor, made to order.</p>
-    </div>
-    <div class="footer-contact">
-      <p class="footer-label">Order &amp; enquiries</p>
-      <a class="footer-whatsapp" href="https://wa.me/919448482206" target="_blank" rel="noopener">WhatsApp: 94484 82206</a>
-    </div>
-  </div>
-  <p class="footer-fine">&copy; 2026 Preserved Petals. Every piece is handmade &mdash; slight variation between the photograph and the finished product is part of the craft.</p>
-</footer>
-
-<!-- ===== ORDER LIST DRAWER ===== -->
-<div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="order-drawer" id="orderDrawer" aria-label="Order list">
-  <div class="drawer-head">
-    <h2>Your Order Slip</h2>
-    <button class="drawer-close" id="closeCartBtn" aria-label="Close">&times;</button>
-  </div>
-
-  <div class="drawer-body" id="drawerBody">
-    <div class="drawer-empty" id="drawerEmpty">
-      <p>No specimens added yet.</p>
-      <p class="drawer-empty-sub">Browse the catalogue and tap “Add to order” on anything you like.</p>
-    </div>
-    <ul class="order-items" id="orderItems"></ul>
-
-    <form class="checkout-form" id="checkoutForm">
-      <h3>Delivery details</h3>
-      <label>Full name
-        <input type="text" name="name" required placeholder="Your name">
-      </label>
-      <label>WhatsApp number
-        <input type="tel" name="phone" required placeholder="10-digit mobile number">
-      </label>
-      <label>Delivery address
-        <textarea name="address" required placeholder="Flat / villa, street, city, PIN"></textarea>
-      </label>
-      <label>Notes for customisation <span class="optional">(colours, message, sizing, occasion date)</span>
-        <textarea name="notes" placeholder="e.g. gold foil finish, needed by 12th Aug"></textarea>
-      </label>
-
-      <button type="submit" class="btn btn-primary btn-block" id="sendOrderBtn">Send Order Slip on WhatsApp</button>
-      <p class="checkout-note">This sends your order list &amp; details as a WhatsApp message. We'll reply with the final price and delivery date &mdash; no payment is taken yet.</p>
-    </form>
-
-    <div class="payment-box" id="paymentBox">
-      <h3>Step 2 — Pay your booking advance</h3>
-      <p>Once we've confirmed your order and price over WhatsApp, pay the advance via UPI to lock in your delivery slot.</p>
-      <div class="upi-row">
-        <span class="upi-label">UPI ID</span>
-        <code class="upi-id" id="upiId">preservedpetals@upi</code>
-        <button class="copy-btn" id="copyUpiBtn" type="button">Copy</button>
-      </div>
-      <p class="fine-print">After paying, send the payment screenshot on WhatsApp with your name — we'll confirm your booking right away.</p>
-    </div>
-  </div>
-</aside>
-
-<!-- ===== LIGHTBOX ===== -->
-<div class="lightbox" id="lightbox">
-  <button class="lightbox-close" id="lightboxClose" aria-label="Close">&times;</button>
-  <div class="lightbox-inner">
-    <img id="lightboxImg" src="" alt="">
-    <div class="lightbox-info">
-      <p class="lightbox-cat" id="lightboxCat"></p>
-      <h3 id="lightboxTitle"></h3>
-      <p class="lightbox-price" id="lightboxPrice"></p>
-      <button class="btn btn-primary" id="lightboxAddBtn">Add to Order</button>
-    </div>
-  </div>
-</div>
-
-<div class="toast" id="toast"></div>
-
-<script src="js/products.js"></script>
-<script src="js/app.js"></script>
+  </header>
+  <main id="main">
+    <section class="hero container" id="home">
+      <div class="hero-copy"><p class="eyebrow"><span class="tiny-flower">✳</span> LITTLE PIECES OF FOREVER</p><h1>Some moments<br>deserve to<br><em>bloom forever.</em></h1><p class="hero-description">Real flowers, thoughtfully preserved. Discover handcrafted keepsakes that turn your everyday moments into something worth holding onto.</p><div class="hero-actions"><a href="#collection" class="button primary">Explore the collection</a><button class="text-button" data-open="custom">Create something personal</button></div><div class="hero-note"><span data-icon="flower"></span><p>Never mass-produced.<br><strong>Always made with meaning.</strong></p></div></div>
+      <div class="hero-visual"><div class="hero-photo"><img src="images/00003203-PHOTO-2026-07-21-10-09-12.jpg" alt="A real pink orchid preserved inside a handcrafted teal and clear resin pyramid" fetchpriority="high"><span class="photo-label">THE ORCHID COLLECTION</span><button class="image-product" data-product="PP085"><span>A bloom, beautifully kept<small>Explore orchid art</small></span><span data-icon="plus"></span></button></div><div class="craft-stamp">REAL FLOWERS<span>✿</span>LASTING MEMORIES</div><div class="visual-caption"><span>Nature makes it beautiful. We help it stay.</span><span>HANDCRAFTED WITH CARE</span></div></div>
+    </section>
+    <div class="promise-strip"><div class="container promises"><span><i data-icon="flower"></i>Real preserved flowers</span><span><i data-icon="hand"></i>Crafted entirely by hand</span><span><i data-icon="sliders"></i>Personalised for you</span><span><i data-icon="gift"></i>Thoughtful gifting, made easy</span></div></div>
+    <section class="section container" id="occasions"><div class="section-heading"><div><p class="eyebrow">FOR THE MOMENTS THAT MATTER</p><h2>There’s a little forever<br>for everyone.</h2></div><p>A just-because surprise. A big milestone.<br>Find a piece that says what words can’t.</p></div><div class="occasion-grid">
+      <button class="occasion-card" data-occasion="personal"><img src="images/00003218-PHOTO-2026-07-27-10-33-28.jpg" alt="Handmade pressed flower bookmarks" loading="lazy"><span><small>THE EVERYDAY KIND OF SPECIAL</small><strong>Little joys</strong><span>Bookmarks, bangles & more</span></span></button>
+      <button class="occasion-card" data-occasion="celebration"><img src="images/00003212-PHOTO-2026-07-27-07-36-30.jpg" alt="Personalised flower and pearl birthday frame" loading="lazy"><span><small>KEEP THE FEELING CLOSE</small><strong>Meaningful milestones</strong><span>Birthdays, farewells & celebrations</span></span></button>
+      <button class="occasion-card" data-occasion="home"><img src="images/00003201-PHOTO-2026-07-21-10-08-31.jpg" alt="Orchid preserved in a resin sphere for home decor" loading="lazy"><span><small>A LITTLE BEAUTY, EVERY DAY</small><strong>A home that blooms</strong><span>Art, decor & beautiful details</span></span></button>
+      <a class="occasion-card corporate-card" href="#business"><img src="images/00003164-PHOTO-2026-07-09-14-11-57.jpg" alt="A curated corporate gift box with handmade desk accessories" loading="lazy"><span><small>THOUGHTFUL BEYOND BUSINESS</small><strong>Gifts with purpose</strong><span>For teams, clients & special thank-yous</span></span></a>
+    </div></section>
+    <section class="collection-section section" id="collection"><div class="container"><div class="section-heading"><div><p class="eyebrow">THE PRESERVED PETALS COLLECTION</p><h2>Made by hand.<br><em>Chosen by heart.</em></h2></div><div class="collection-intro"><p>87 pieces. Real flowers. Endless possibilities.<br>Find your favourite, and we’ll make it yours.</p><a class="underlined" href="#pricing">A little guide to pricing</a></div></div>
+      <div class="collection-tools"><div class="tabs" role="group" aria-label="Collection filters"><button class="tab active" data-group="all" aria-pressed="true">All pieces</button><button class="tab" data-group="personal" aria-pressed="false">Everyday gifts</button><button class="tab" data-group="home" aria-pressed="false">Home & decor</button><button class="tab" data-group="celebration" aria-pressed="false">Celebrations</button><button class="tab" data-group="corporate" aria-pressed="false">Corporate</button><button class="tab" data-group="saved" aria-pressed="false">Saved pieces <span id="saved-count">0</span></button></div><div class="filter-controls"><label class="search-field"><span data-icon="search"></span><input id="search" type="search" placeholder="Find your little forever…" aria-label="Search products"></label><label class="select-wrap"><select id="category" aria-label="Filter by category"><option value="all">All categories</option></select></label><label class="select-wrap sort-wrap"><select id="sort" aria-label="Sort products"><option value="featured">Featured first</option><option value="price-low">Starting price: low to high</option><option value="price-high">Starting price: high to low</option><option value="name">Name: A–Z</option></select></label></div></div>
+      <div class="results-bar"><p id="result-count" aria-live="polite"></p><button class="text-button" id="clear-filters" hidden>Clear filters</button><span>Every piece is made to order</span></div><div class="product-grid" id="product-grid"></div><div class="load-more-wrap"><button class="button outline" id="load-more">Discover more pieces</button><p id="shown-count"></p></div>
+    </div></section>
+    <section class="story section container" id="story"><div class="story-visual"><img src="images/00003202-PHOTO-2026-07-21-10-08-48.jpg" alt="Close-up of a real orchid flower carefully preserved inside a clear sphere" loading="lazy"><span class="story-tag">A FLOWER. A FEELING. A FOREVER.</span></div><div class="story-copy"><p class="eyebrow">A NOTE FROM OUR WORKBENCH</p><h2>Flowers fade.<br><em>The feeling doesn’t<br>have to.</em></h2><p>Every piece begins with something real. A flower, a colour, a memory. We preserve it, set it in resin or glass, and finish every detail by hand.</p><p>No two petals are quite alike. Neither are our pieces. That little difference is what makes yours, yours.</p><button class="button primary" data-open="custom">Let’s make your keepsake</button><span class="handwritten">Made slowly. Kept forever.</span></div></section>
+    <section class="business-section section" id="business"><div class="container business-layout"><div class="business-copy"><p class="eyebrow">FOR PEOPLE, NOT JUST BUSINESS</p><h2>A thoughtful gift.<br>A lasting<br><em>impression.</em></h2><p>Welcome a teammate. Thank a client. Celebrate a milestone. Make your next business gift a little more personal with handcrafted pieces and meaningful details.</p><ul class="business-features"><li><span data-icon="check"></span>Explore personalised gifts for teams & clients</li><li><span data-icon="check"></span>Discuss colours, messages & packaging</li><li><span data-icon="check"></span>Get a quote for your quantity & timeline</li></ul><div class="business-buttons"><button class="button primary" data-open="corporate">Plan your corporate gifts</button><button class="text-button" id="browse-corporate">Browse gift ideas</button></div><p class="small-note">Each brief is quoted individually. Availability and timelines confirmed before booking.</p></div><div class="business-photo"><img src="images/00003165-PHOTO-2026-07-09-14-11-57.jpg" alt="Handmade corporate gift set in a presentation box" loading="lazy"><div class="business-photo-note"><span data-icon="gift"></span><div>Beyond the ordinary<small>Handcrafted gifts. Human connections.</small></div></div></div></div></section>
+    <section class="section container" id="process"><div class="section-heading"><div><p class="eyebrow">FROM OUR HANDS TO YOURS</p><h2>A personal piece.<br>A simple process.</h2></div><p>No complicated checkout.<br>Just a conversation, and a little creativity.</p></div><div class="process-grid"><article><span class="process-icon" data-icon="heart"></span><h3>Find your favourites</h3><p>Explore the collection and add pieces to your order list. Save the ones you love for later.</p></article><article><span class="process-icon" data-icon="message"></span><h3>Make it personal</h3><p>Send your list on WhatsApp. We’ll discuss your colours, details, final quote and delivery date.</p></article><article><span class="process-icon" data-icon="hand"></span><h3>We bring it to life</h3><p>After you approve the quote and pay the booking advance, we craft your piece by hand.</p></article><article><span class="process-icon" data-icon="gift"></span><h3>A little forever arrives</h3><p>Your finished keepsake is shipped or hand-delivered. The balance is due on delivery.</p></article></div><p class="process-note">Please allow 4–5 days after confirmation, with a service window of one week. Detailed or multi-colour work may take longer; we’ll confirm the date with you.</p></section>
+    <section class="pricing-section section" id="pricing"><div class="container pricing-layout"><div><p class="eyebrow">BEAUTIFUL THINGS, CLEAR STARTING POINTS</p><h2>A little guide<br>to gifting.</h2><p>Thoughtfulness comes in every size. These are starting prices; your final quote reflects your chosen flowers, size and finishing touches.</p><button class="underlined" data-open="custom">Ask about a custom piece</button></div><div class="pricing-list" id="pricing-list"></div></div></section>
+    <section class="section container faq-section" id="faq"><div><p class="eyebrow">A FEW THINGS YOU MIGHT WONDER</p><h2>Good to know.</h2><p>A little clarity before we create<br>something special together.</p><a class="underlined" href="https://wa.me/919448482206" target="_blank" rel="noopener">Have another question? Let’s chat</a></div><div class="faqs"><details><summary>Are these real flowers?</summary><p>Yes. Our pieces use real flowers that are preserved, set in resin or glass, and finished by hand. Natural differences between flowers are part of each piece’s character.</p></details><details><summary>Can I personalise my gift?</summary><p>Yes. Tell us your preferred colours, message, sizing or occasion date when you enquire. We’ll confirm which details are possible and the final price before you book.</p></details><details><summary>How long will my order take?</summary><p>Please allow 4–5 days after order confirmation, within a one-week service window. Elaborate or multi-colour pieces can take longer. Shipping time and your delivery date are confirmed on WhatsApp.</p></details><details><summary>How do ordering and payment work?</summary><p>Your order list is a request for a quote. Send it on WhatsApp; we’ll confirm details and pricing. A booking advance via UPI starts the crafting process, with the balance due on delivery. Request confirmed payment details directly from us on WhatsApp.</p></details><details><summary>Do you take corporate or group orders?</summary><p>Yes. Use the corporate enquiry form to share your occasion, quantity, budget and date. We’ll discuss suitable pieces, personalisation, packaging and a realistic timeline.</p></details><details><summary>Will my piece look exactly like the photograph?</summary><p>Every piece is made to order using natural flowers. Slight differences in colour, placement and finish are part of the handmade process. The photographs show our previous work.</p></details></div></section>
+    <section class="closing-section"><div class="container"><span class="closing-flower" aria-hidden="true">✿</span><p class="eyebrow">LET’S KEEP SOMETHING BEAUTIFUL</p><h2>Your moment.<br><em>Our little bit of forever.</em></h2><button class="button primary" data-open="custom">Tell us what you’re dreaming of</button></div></section>
+  </main>
+  <footer class="footer"><div class="container footer-top"><div><a class="brand" href="#home"><span class="brand-flower" aria-hidden="true">✿</span><span>Preserved Petals<small>NATURE, BEAUTIFULLY KEPT.</small></span></a><p>Real flowers. Thoughtful gifts.<br>Handcrafted just for you.</p></div><div><h3>Find your forever</h3><a href="#collection">The collection</a><a href="#occasions">Gift by occasion</a><a href="#business">Corporate gifting</a></div><div><h3>A little more</h3><a href="#story">Our story</a><a href="#process">How to order</a><a href="#faq">Frequently asked questions</a></div><div><h3>Let’s make something</h3><a href="https://wa.me/919448482206" target="_blank" rel="noopener">WhatsApp · 94484 82206</a><p>Questions, ideas, special requests.<br>We’d love to hear from you.</p></div></div><div class="container footer-bottom"><span>© 2026 Preserved Petals. Made with nature & care.</span><div class="theme-selector" role="group" aria-label="Choose storefront design style"><span>Explore a look</span><button data-theme-choice="botanical" class="selected" aria-pressed="true">Botanical</button><button data-theme-choice="atelier" aria-pressed="false">Atelier</button><button data-theme-choice="modern" aria-pressed="false">Modern</button></div></div></footer>
+  <a class="floating-chat" href="https://wa.me/919448482206" target="_blank" rel="noopener" aria-label="Chat with Preserved Petals on WhatsApp"><span data-icon="message"></span><span>Let’s chat</span></a>
+  <dialog class="product-modal" id="product-dialog" aria-labelledby="product-title"><button class="dialog-close icon-button" aria-label="Close product details" data-close data-icon="close"></button><div id="product-detail"></div></dialog>
+  <dialog class="order-drawer" id="order-dialog" aria-labelledby="order-title"><div class="drawer-heading"><div><p class="eyebrow">YOUR LITTLE COLLECTION</p><h2 id="order-title">Your order list</h2></div><button class="icon-button" aria-label="Close order list" data-close data-icon="close"></button></div><div id="order-items"></div><form id="order-form"><p class="order-disclaimer">This is a quote request. We’ll confirm your final price and delivery date before any payment.</p><label>Your name<input name="name" required autocomplete="name" placeholder="How should we address you?" maxlength="100"></label><label>WhatsApp number<input name="phone" required type="tel" autocomplete="tel" pattern="[+0-9 ()-]{8,20}" placeholder="Your mobile number" maxlength="20"></label><label>Delivery address<textarea name="address" required autocomplete="street-address" placeholder="Street, city and PIN code" maxlength="500"></textarea></label><label>Make it yours <span class="optional">(optional)</span><textarea name="notes" placeholder="Colours, a message, your occasion or date…" maxlength="1000"></textarea></label><button class="button primary full" type="submit"><span data-icon="message"></span>Continue on WhatsApp</button><p class="small-note">Opens WhatsApp with your list and details. You review and send the message there. Details are not saved on this website.</p></form></dialog>
+  <dialog class="enquiry-dialog" id="enquiry-dialog" aria-labelledby="enquiry-title"><button class="dialog-close icon-button" aria-label="Close enquiry" data-close data-icon="close"></button><p class="eyebrow" id="enquiry-eyebrow">MADE WITH MEANING</p><h2 id="enquiry-title">Let’s make it personal.</h2><p id="enquiry-description">Share a little about your idea. We’ll talk through the details on WhatsApp.</p><form id="enquiry-form"><div class="form-grid"><label>Your name<input name="name" autocomplete="name" required maxlength="100" placeholder="Your name"></label><label>Occasion<select name="occasion"><option>Just because</option><option>Birthday</option><option>Farewell</option><option>Wedding or anniversary</option><option>Baby shower</option><option>Festival or celebration</option><option>Team or client gifts</option><option>Something else</option></select></label><label class="corporate-field" hidden>Company<input name="company" maxlength="120" placeholder="Your organisation"></label><label>Quantity<input name="quantity" type="number" min="1" max="10000" value="1" required></label><label>Budget per gift <span class="optional">(optional)</span><input name="budget" maxlength="80" placeholder="e.g. ₹500–₹1,000"></label><label>Needed by <span class="optional">(optional)</span><input name="date" type="date"></label><label class="wide">Your idea<textarea name="idea" required maxlength="1500" placeholder="Tell us about the flowers, colours or memories you have in mind…"></textarea></label></div><button class="button primary full" type="submit"><span data-icon="message"></span>Discuss on WhatsApp</button><p class="small-note">You’ll review and send the enquiry in WhatsApp. No payment or booking happens here.</p></form></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

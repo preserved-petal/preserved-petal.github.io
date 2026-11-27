@@ -1,72 +1,56 @@
-# Preserved Petals — Website
+# Preserved Petals
 
-A static catalogue website: browse products, build an order list, and send it straight to WhatsApp for confirmation. Payment is collected manually via UPI after the order is confirmed (see "About payments" below).
+A responsive, buildless storefront for handcrafted preserved-flower gifts and decor.
 
-## What's inside
-- `index.html` — the whole site (one page: hero, catalogue, pricing, how-it-works, contact)
-- `css/style.css` — styling
-- `js/products.js` — product & category data (generated from the catalogue)
-- `js/app.js` — filtering, order list ("cart"), WhatsApp checkout, lightbox
-- `images/` — all 87 product photos
+Live website: https://preserved-petal.github.io/
 
-## Before you publish — 3 things to edit
+## Features
 
-1. **WhatsApp number** — in `js/app.js`, line near the top:
-   `const WHATSAPP_NUMBER = "919448482206";`
-   Update if this isn't the right ordering number.
+- Botanical, Atelier and Modern visual styles, selectable in the footer.
+- All 87 original product records and reference photographs.
+- Search, category and occasion filters, starting-price sorting and progressive browsing.
+- Product previews, saved favourites and an order list with quantities.
+- Personalisation and corporate gifting enquiries with quantity, budget and occasion details.
+- WhatsApp messages prepared for the customer to review and send.
+- Pricing guide, ordering process, story and FAQs.
+- Responsive layouts, native accessible dialogs, keyboard navigation and reduced-motion support.
 
-2. **UPI ID** — in `index.html`, search for `id="upiId"` and replace
-   `preservedpetals@upi` with the real UPI ID you want customers paying to.
+## Local preview
 
-3. **Prices** — `js/products.js` has a `CATEGORIES` array with a `price` field per
-   category (pulled from the pricing sheet shared in the WhatsApp group). Update
-   any that have changed.
+Run `python3 -m http.server 4173 --bind 127.0.0.1` from the repository root, then open http://127.0.0.1:4173/.
 
-## How to make it live (pick one — all free)
+No build step or runtime dependencies are required.
 
-**Netlify Drop (easiest, ~2 minutes, no account strictly required)**
-1. Go to https://app.netlify.com/drop
-2. Drag this whole folder onto the page
-3. You'll get a live `https://random-name.netlify.app` URL immediately
-4. (Optional) Create a free Netlify account to keep the site and add a custom
-   domain like `preservedpetals.com`
+## Files
 
-**GitHub Pages**
-1. Create a new GitHub repository and upload all these files
-2. Repo Settings → Pages → Deploy from branch → `main` → `/root`
-3. Your site goes live at `https://<username>.github.io/<repo>`
+- `index.html`: storefront sections, forms and dialogs.
+- `css/style.css`: responsive layout and three visual themes.
+- `js/products.js`: original catalogue and category data.
+- `js/app.js`: discovery, saved pieces, order list, enquiries and theme switching.
+- `images/`: original product photographs.
+- `favicon.svg`: floral brand icon.
+- `qa.cjs`: browser checks for the main customer journeys.
 
-**Vercel**
-1. https://vercel.com/new → drag-and-drop this folder (or connect a GitHub repo)
-2. Live in under a minute, with an auto-generated URL
+## Content updates
 
-Any of these also let you attach your own domain name later for a small
-yearly registration fee (domain registrars like GoDaddy / Namecheap / Google
-Domains — unrelated to hosting, which stays free).
+Update product names, photos, categories and starting prices in `js/products.js`. Short editorial display names for selected pieces are in `shortNames` in `js/app.js`; original titles and product IDs remain in details and order messages.
 
-## About payments
+The order and enquiry destination is WhatsApp number `919448482206`. If changing the number, update all `wa.me` links in `index.html` and the `whatsApp` function in `js/app.js`.
 
-This site does **not** take card/UPI payments automatically — there's no
-backend. The flow instead is:
+## Orders and payments
 
-1. Customer builds an order list and taps "Send Order Slip on WhatsApp"
-2. This opens WhatsApp with a pre-filled message listing every item, quantity,
-   and the customer's details
-3. You reply on WhatsApp with the final price (since every piece is
-   made-to-order and price depends on customisation)
-4. Customer pays the advance to your UPI ID shown on the site and sends a
-   screenshot to confirm
+The order list requests a quote; it does not charge a customer. Customers review and send a prefilled WhatsApp message. The business then confirms personalisation, pricing and delivery, and shares verified UPI payment details for the booking advance. The original example UPI ID is not displayed.
 
-**If you'd like real one-tap online payment** (customer pays instantly on the
-site by card/UPI/netbanking, no manual confirmation), you'd need a payment
-gateway account — e.g. Razorpay, Instamojo, or PayU. These require basic
-business KYC (PAN, bank account) to set up, which only you can do. Once you
-have an account, I can wire in a real "Pay Now" button (Razorpay Payment
-Links or Payment Button work well for a small catalogue like this and need
-no backend server).
+All prices are indicative starting points. Delivery dates, bulk availability, packaging and customisation are confirmed individually. Natural flowers and handmade finishing mean the finished piece can vary from the reference photograph.
 
-## Notes
-- The order list is saved in the visitor's browser (`localStorage`), so it
-  survives a page refresh but is specific to that device/browser.
-- All images are already compressed for fast loading; total site size is
-  under 8 MB.
+Only favourites, product IDs, quantities and visual style are saved in browser storage. Contact details and addresses entered in forms are not saved to local storage or a website backend.
+
+## Browser checks
+
+Install development dependencies with `npm install`, then install Chromium with `npx playwright install chromium`. Start the local preview in one terminal and run `npm test` in another.
+
+Checks cover product assets, search, filters, pagination, favourites, order persistence and quantities, dialogs, three styles, message generation, and layouts at desktop, 390px and 320px widths. The message checks intercept browser window opening; they do not send WhatsApp messages. Preview screenshots are ignored by Git.
+
+## Publishing
+
+This repository keeps the static website at the root for the existing GitHub Pages setup. No Sites hosting manifest, deployment credentials or private workspace files are required.

@@ -1,300 +1,180 @@
-// ============================================================
-// Preserved Petals — front-end logic
-// Order list persisted in localStorage; checkout hands off to WhatsApp.
-// ============================================================
-(function () {
-  "use strict";
+'use strict';
 
-  const WHATSAPP_NUMBER = "919448482206"; // country code + number, no +/spaces
-  const STORAGE_KEY = "pp_order_list_v1";
+const $ = (s, root = document) => root.querySelector(s);
+const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icons = {
+  search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>',
+  heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/>',
+  bag:'<path d="M5 7h14l1 14H4L5 7Z"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/>',
+  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  close:'<path d="m6 6 12 12M18 6 6 18"/>',
+  check:'<path d="m5 12 4 4L19 6"/>',
+  flower:'<path d="M12 14v8m0-3c-5 0-6-3-6-3 4-1 6 1 6 3Zm0-2c5 0 6-3 6-3-4-1-6 1-6 3Z"/><path d="M12 5c-5-7-9 1-5 4-6 1-3 8 2 5 2 5 7 2 6-2 6 1 7-7 1-7 1-5-5-5-4 0Z"/><circle cx="11" cy="9" r="2"/>',
+  hand:'<path d="m4 14 3 6h9l5-8a2 2 0 0 0-3-2l-3 4h-4l-3-2a2 2 0 0 0-3 2l5 3"/><path d="M10 6c0-4 5-4 5 0 0 2-2.5 4-2.5 4S10 8 10 6Z"/>',
+  sliders:'<path d="M4 7h4m4 0h8M4 17h8m4 0h4"/><circle cx="10" cy="7" r="2"/><circle cx="14" cy="17" r="2"/>',
+  gift:'<path d="M3 8h18v4H3zM5 12v9h14v-9M12 8v13"/><path d="M12 8S5 8 5 4c0-4 7-1 7 4Zm0 0s7 0 7-4c0-4-7-1-7 4Z"/>',
+  message:'<path d="M21 11.5a9 9 0 0 1-13.2 8L3 21l1.5-4.8A9 9 0 1 1 21 11.5Z"/><path d="M8 8c0 4 2 6 6 7l2-2-3-1-1 1-2-2 1-1-1-3-2 1Z"/>'
+};
+function icon(name) {return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name] || icons.flower}</svg>`;}
+$$('[data-icon]').forEach(el => el.innerHTML = icon(el.dataset.icon));
 
-  const productGrid = document.getElementById("productGrid");
-  const filterRow = document.getElementById("filterRow");
-  const cartCountEl = document.getElementById("cartCount");
-  const orderItemsEl = document.getElementById("orderItems");
-  const drawerEmpty = document.getElementById("drawerEmpty");
-  const orderDrawer = document.getElementById("orderDrawer");
-  const drawerOverlay = document.getElementById("drawerOverlay");
-  const openCartBtn = document.getElementById("openCartBtn");
-  const closeCartBtn = document.getElementById("closeCartBtn");
-  const checkoutForm = document.getElementById("checkoutForm");
-  const priceTable = document.getElementById("priceTable");
-  const toastEl = document.getElementById("toast");
-  const lightbox = document.getElementById("lightbox");
-  const lightboxImg = document.getElementById("lightboxImg");
-  const lightboxCat = document.getElementById("lightboxCat");
-  const lightboxTitle = document.getElementById("lightboxTitle");
-  const lightboxPrice = document.getElementById("lightboxPrice");
-  const lightboxAddBtn = document.getElementById("lightboxAddBtn");
-  const lightboxClose = document.getElementById("lightboxClose");
-  const copyUpiBtn = document.getElementById("copyUpiBtn");
+function readStorage(key, fallback) {try {return JSON.parse(localStorage.getItem(key)) ?? fallback;} catch {return fallback;}}
+function persist(key, value) {try {localStorage.setItem(key, JSON.stringify(value));} catch { /* Browsing remains available without storage. */ }}
+const productById = new Map(PRODUCTS.map(p => [p.id, p]));
+const storedFavourites = readStorage('pp-favourites-v2', []);
+const favourites = new Set((Array.isArray(storedFavourites) ? storedFavourites : []).filter(id => productById.has(id)));
+const storedOrder = readStorage('pp-order-v2', {});
+const order = {};
+if (storedOrder && typeof storedOrder === 'object' && !Array.isArray(storedOrder)) {
+  Object.entries(storedOrder).forEach(([id, count]) => {if(productById.has(id) && Number.isInteger(count) && count > 0 && count <= 999) order[id] = count;});
+}
+const groups = {
+  personal:['hair-combs','bookmarks','bangles','pet-name-tags','friendship-day-specials','rakhi'],
+  home:['vases','blessings-deity-art','puja-thali','decor-figurines','flower-bouquets','chess-sets','coasters','orchid-art'],
+  celebration:['baby-shower-godh-bharai-gifts','custom-frames','custom-3d-blocks','farewell-gifts','rakhi','friendship-day-specials'],
+  corporate:['corporate-gifting','bookmarks','coasters','farewell-gifts','custom-frames','chess-sets']
+};
+const featured = ['PP085','PP046','PP069','PP076','PP063','PP072','PP083','PP079','PP081','PP078','PP086','PP044'];
+const shortNames = {
+ PP046:'A little bloom between pages',PP063:'Bal Krishna in a lotus pond',PP069:'Petals around your wrist',
+ PP072:'A thoughtful desk companion',PP076:'Memories in full bloom',PP081:'A little pond, a lovely pause',
+ PP085:'An orchid, kept forever',PP086:'Your story in a 3D keepsake',PP087:'A farewell to remember',
+ PP078:'A little bouquet of joy'
+};
+const nameOf = p => shortNames[p.id] || p.title;
+const numericPrice = p => p.price ? Number(p.price.match(/INR\s*([\d,]+)/)?.[1]?.replace(/,/g,'')) || null : null;
+const priceOf = p => numericPrice(p) ? `${p.category === 'coasters' ? 'Set of 2 · ' : p.category === 'chess-sets' ? 'Pieces · ' : ''}From ₹${numericPrice(p).toLocaleString('en-IN')}` : 'Made to order · Ask for a quote';
+let group = 'all', pageSize = 12, filtered = [], activeProduct = null, enquiryMode = 'custom';
+let toastTimer;
+function toast(message) {$('#toast').textContent = message;$('#toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(() => $('#toast').classList.remove('visible'), 2800);}
 
-  let cart = loadCart();
-  let activeCategory = "all";
-  let lightboxProductId = null;
-
-  // ---------- storage ----------
-  function loadCart() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? JSON.parse(raw) : {};
-    } catch (e) {
-      return {};
+CATEGORIES.forEach(cat => {const option = document.createElement('option');option.value = cat.slug;option.textContent = cat.name;$('#category').append(option);});
+function productCard(p) {
+  const saved = favourites.has(p.id);
+  return `<article class="product-card"><div class="product-image"><button data-product="${p.id}" aria-label="View ${escapeHTML(nameOf(p))}"><img src="${escapeHTML(p.image)}" alt="${escapeHTML(p.title)}" loading="lazy" width="400" height="450"></button>${featured.slice(0,4).includes(p.id) ? '<span class="product-badge">A LITTLE INSPIRATION</span>' : ''}<button class="icon-button save-product" data-save="${p.id}" aria-label="${saved ? 'Unsave' : 'Save'} ${escapeHTML(nameOf(p))}" aria-pressed="${saved}">${icon('heart')}</button><button class="quick-view" data-product="${p.id}">Take a closer look</button></div><div class="product-info"><p class="product-category">${escapeHTML(p.categoryName)}</p><h3 class="product-title"><button data-product="${p.id}">${escapeHTML(nameOf(p))}</button></h3><span class="product-code">${p.id} · Handcrafted to order</span><div class="product-meta"><span class="product-price">${escapeHTML(priceOf(p))}</span><button class="add-button" data-add="${p.id}" aria-label="Add ${escapeHTML(nameOf(p))} to order">${icon('plus')}Add to list</button></div></div></article>`;
+}
+function renderCollection() {
+  const search = $('#search').value.trim().toLowerCase();
+  const category = $('#category').value;
+  filtered = PRODUCTS.filter(p => {
+    const inGroup = group === 'all' || (group === 'saved' ? favourites.has(p.id) : groups[group]?.includes(p.category));
+    return inGroup && (category === 'all' || p.category === category) && (!search || `${p.title} ${p.categoryName} ${p.id} ${nameOf(p)}`.toLowerCase().includes(search));
+  });
+  const sorting = $('#sort').value;
+  filtered.sort((a,b) => {
+    if (sorting === 'name') return nameOf(a).localeCompare(nameOf(b));
+    if (sorting.startsWith('price')) {
+      const av = numericPrice(a), bv = numericPrice(b);
+      if (av === null) return bv === null ? 0 : 1;
+      if (bv === null) return -1;
+      return sorting === 'price-low' ? av - bv : bv - av;
     }
-  }
-  function saveCart() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cart)); } catch (e) {}
-  }
-
-  // ---------- render: filter chips ----------
-  function renderChips() {
-    CATEGORIES.forEach((c) => {
-      const btn = document.createElement("button");
-      btn.className = "chip";
-      btn.dataset.cat = c.slug;
-      btn.textContent = c.name;
-      btn.addEventListener("click", () => setActiveCategory(c.slug));
-      filterRow.appendChild(btn);
-    });
-    filterRow.querySelector('[data-cat="all"]').addEventListener("click", () => setActiveCategory("all"));
-  }
-
-  function setActiveCategory(slug) {
-    activeCategory = slug;
-    filterRow.querySelectorAll(".chip").forEach((c) => {
-      c.classList.toggle("active", c.dataset.cat === slug);
-    });
-    renderGrid();
-  }
-
-  // ---------- render: product grid ----------
-  function renderGrid() {
-    productGrid.innerHTML = "";
-    const list = activeCategory === "all" ? PRODUCTS : PRODUCTS.filter((p) => p.category === activeCategory);
-    const frag = document.createDocumentFragment();
-    list.forEach((p) => frag.appendChild(buildCard(p)));
-    productGrid.appendChild(frag);
-  }
-
-  function buildCard(p) {
-    const card = document.createElement("div");
-    card.className = "card";
-    card.dataset.id = p.id;
-
-    const priceLabel = p.price ? p.price : "Price on request";
-
-    card.innerHTML = `
-      <div class="card-img-wrap">
-        <span class="card-num">No. ${zeroPad(p.num, 3)}</span>
-        <img src="${p.image}" alt="${escapeHtml(p.title)}" loading="lazy">
-      </div>
-      <div class="card-body">
-        <p class="card-cat">${escapeHtml(p.categoryName)}</p>
-        <p class="card-title">${escapeHtml(p.title)}</p>
-        <div class="card-foot">
-          <span class="card-price">${escapeHtml(priceLabel)}</span>
-          <button class="add-btn" aria-label="Add ${escapeHtml(p.title)} to order" title="Add to order">+</button>
-        </div>
-      </div>
-    `;
-
-    card.querySelector(".card-img-wrap").addEventListener("click", () => openLightbox(p.id));
-    card.querySelector(".card-title").addEventListener("click", () => openLightbox(p.id));
-    const addBtn = card.querySelector(".add-btn");
-    addBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      addToCart(p.id);
-      flashAdded(addBtn);
-    });
-
-    return card;
-  }
-
-  function flashAdded(btn) {
-    btn.classList.add("added");
-    btn.textContent = "✓";
-    setTimeout(() => { btn.classList.remove("added"); btn.textContent = "+"; }, 900);
-  }
-
-  // ---------- cart operations ----------
-  function addToCart(id) {
-    cart[id] = (cart[id] || 0) + 1;
-    saveCart();
-    renderCart();
-    showToast("Added to your order slip");
-  }
-  function changeQty(id, delta) {
-    if (!cart[id]) return;
-    cart[id] += delta;
-    if (cart[id] <= 0) delete cart[id];
-    saveCart();
-    renderCart();
-  }
-  function removeItem(id) {
-    delete cart[id];
-    saveCart();
-    renderCart();
-  }
-
-  function cartTotalCount() {
-    return Object.keys(cart).reduce((sum, k) => sum + cart[k], 0);
-  }
-
-  function renderCart() {
-    cartCountEl.textContent = cartTotalCount();
-    orderItemsEl.innerHTML = "";
-    const ids = Object.keys(cart);
-    drawerEmpty.style.display = ids.length ? "none" : "block";
-    orderItemsEl.style.display = ids.length ? "flex" : "none";
-
-    ids.forEach((id) => {
-      const p = PRODUCTS.find((x) => x.id === id);
-      if (!p) return;
-      const li = document.createElement("li");
-      li.className = "order-item";
-      li.innerHTML = `
-        <img src="${p.image}" alt="">
-        <div class="oi-info">
-          <p class="oi-cat">${escapeHtml(p.categoryName)}</p>
-          <p class="oi-title">${escapeHtml(p.title)}</p>
-          <div class="oi-controls">
-            <button class="qty-btn" data-action="dec">&minus;</button>
-            <span class="oi-qty">${cart[id]}</span>
-            <button class="qty-btn" data-action="inc">+</button>
-            <button class="oi-remove">Remove</button>
-          </div>
-        </div>
-      `;
-      li.querySelector('[data-action="inc"]').addEventListener("click", () => changeQty(id, 1));
-      li.querySelector('[data-action="dec"]').addEventListener("click", () => changeQty(id, -1));
-      li.querySelector(".oi-remove").addEventListener("click", () => removeItem(id));
-      orderItemsEl.appendChild(li);
-    });
-  }
-
-  // ---------- drawer open/close ----------
-  function openDrawer() {
-    orderDrawer.classList.add("open");
-    drawerOverlay.classList.add("open");
-    document.body.style.overflow = "hidden";
-  }
-  function closeDrawer() {
-    orderDrawer.classList.remove("open");
-    drawerOverlay.classList.remove("open");
-    document.body.style.overflow = "";
-  }
-  openCartBtn.addEventListener("click", openDrawer);
-  closeCartBtn.addEventListener("click", closeDrawer);
-  drawerOverlay.addEventListener("click", closeDrawer);
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") { closeDrawer(); closeLightbox(); }
+    const ai = featured.indexOf(a.id), bi = featured.indexOf(b.id);
+    return (ai < 0 ? 999 + a.num : ai) - (bi < 0 ? 999 + b.num : bi);
   });
+  $('#product-grid').innerHTML = filtered.length ? filtered.slice(0,pageSize).map(productCard).join('') : `<div class="empty-results"><h3>${group === 'saved' ? 'A place for your favourites.' : 'No blooms found just yet.'}</h3><p>${group === 'saved' ? 'Tap the heart on any piece to keep it here for later.' : 'Try another word or browse the full collection.'}</p><button class="button outline" id="empty-reset">Explore all pieces</button></div>`;
+  $('#result-count').textContent = `${filtered.length} ${filtered.length === 1 ? 'piece' : 'pieces'} to fall in love with`;
+  $('#shown-count').textContent = filtered.length ? `Showing ${Math.min(pageSize,filtered.length)} of ${filtered.length} handcrafted pieces` : '';
+  $('#load-more').hidden = pageSize >= filtered.length;
+  $('#clear-filters').hidden = !search && category === 'all' && group === 'all' && sorting === 'featured';
+  $$('.tab').forEach(tab => {const active = tab.dataset.group === group;tab.classList.toggle('active',active);tab.setAttribute('aria-pressed',String(active));});
+  $('#saved-count').textContent = favourites.size;
+  $('#saved-toggle').setAttribute('aria-label',`Show ${favourites.size} saved pieces`);
+}
+function selectGroup(value, scroll = false) {group = value;pageSize = 12;$('#category').value = 'all';$('#search').value = '';renderCollection();if(scroll) $('#collection').scrollIntoView({behavior:'smooth'});}
+function resetFilters() {$('#sort').value = 'featured';selectGroup('all');}
+$('#search').addEventListener('input', () => {pageSize = 12;renderCollection();});
+['category','sort'].forEach(id => $(`#${id}`).addEventListener('change', () => {pageSize = 12;renderCollection();}));
+$('#clear-filters').addEventListener('click', resetFilters);
+$('#load-more').addEventListener('click', () => {const firstNew=filtered[pageSize]?.id;pageSize += 12;renderCollection();if(firstNew) $(`[data-product="${firstNew}"]`, $('#product-grid'))?.focus({preventScroll:true});});
+$('#search-toggle').addEventListener('click', () => {$('#collection').scrollIntoView({behavior:'smooth'});$('#search').focus({preventScroll:true});});
+$('#saved-toggle').addEventListener('click', () => selectGroup('saved',true));
+$('#browse-corporate').addEventListener('click', () => selectGroup('corporate',true));
+$('#menu-toggle').addEventListener('click', () => {const open=$('#navigation').classList.toggle('open');$('#menu-toggle').setAttribute('aria-expanded',String(open));$('#menu-toggle').setAttribute('aria-label',open?'Close menu':'Open menu');});
+$$('#navigation a').forEach(link => link.addEventListener('click',() => {$('#navigation').classList.remove('open');$('#menu-toggle').setAttribute('aria-expanded','false');$('#menu-toggle').setAttribute('aria-label','Open menu');}));
 
-  // ---------- checkout -> WhatsApp ----------
-  checkoutForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const ids = Object.keys(cart);
-    if (!ids.length) {
-      showToast("Add at least one item to your order slip first");
-      return;
-    }
-    const fd = new FormData(checkoutForm);
-    const name = (fd.get("name") || "").trim();
-    const phone = (fd.get("phone") || "").trim();
-    const address = (fd.get("address") || "").trim();
-    const notes = (fd.get("notes") || "").trim();
-
-    let msg = `Hi Preserved Petals! I'd like to place an order.\n\n`;
-    msg += `*Order List:*\n`;
-    ids.forEach((id) => {
-      const p = PRODUCTS.find((x) => x.id === id);
-      if (!p) return;
-      msg += `• ${p.title} (${p.categoryName}) x${cart[id]} — ${p.price || "price on request"}\n`;
-    });
-    msg += `\n*Name:* ${name}\n*WhatsApp:* ${phone}\n*Delivery address:* ${address}\n`;
-    if (notes) msg += `*Notes:* ${notes}\n`;
-    msg += `\nPlease confirm final pricing and delivery date. Thank you!`;
-
-    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
-    window.open(url, "_blank", "noopener");
-  });
-
-  // ---------- lightbox ----------
-  function openLightbox(id) {
-    const p = PRODUCTS.find((x) => x.id === id);
-    if (!p) return;
-    lightboxProductId = id;
-    lightboxImg.src = p.image;
-    lightboxImg.alt = p.title;
-    lightboxCat.textContent = p.categoryName;
-    lightboxTitle.textContent = p.title;
-    lightboxPrice.textContent = p.price || "Price on request — ask us on WhatsApp";
-    lightbox.classList.add("open");
-    document.body.style.overflow = "hidden";
+function showProduct(id) {
+  const p = productById.get(id);if(!p) return;
+  activeProduct=id;
+  const description=CATEGORIES.find(c => c.slug === p.category)?.desc || '';
+  $('#product-detail').innerHTML=`<div class="product-detail-grid"><img class="detail-image" src="${escapeHTML(p.image)}" alt="${escapeHTML(p.title)}"><div class="detail-copy"><p class="eyebrow">${escapeHTML(p.categoryName)}</p><h2 id="product-title">${escapeHTML(nameOf(p))}</h2><p class="detail-code">${p.id} · Made to order</p><p class="detail-price">${escapeHTML(priceOf(p))}</p><p class="detail-description">${escapeHTML(description)}.</p><p class="detail-description">${escapeHTML(p.title)}. Your piece is crafted individually; natural flowers and hand-finishing make every one a little different.</p><p class="small-note">${p.price ? `Original pricing: ${escapeHTML(p.price)}. ` : ''}Final quote depends on size, flowers and detailing. Tell us about your preferred colours and occasion when you enquire.</p><div class="detail-actions"><button class="button primary" data-add="${p.id}">Add to your order list</button><button class="icon-button" data-save="${p.id}" aria-label="${favourites.has(p.id)?'Unsave':'Save'} this piece" aria-pressed="${favourites.has(p.id)}">${icon('heart')}</button></div><button class="underlined" style="margin-top:20px" data-custom-product="${p.id}">Ask about personalising this piece</button><p class="small-note">Allow 4–5 days after confirmation. Your delivery date is agreed before booking.</p></div></div>`;
+  if(!$('#product-dialog').open) $('#product-dialog').showModal();
+}
+function saveProduct(id) {
+  if(!productById.has(id))return;
+  if(favourites.has(id)){favourites.delete(id);toast('Removed from your saved pieces.');}else{favourites.add(id);toast('Saved for a little later.');}
+  persist('pp-favourites-v2',[...favourites]);renderCollection();
+  if($('#product-dialog').open && activeProduct === id) {
+    const button=$('[data-save]', $('#product-dialog'));button.setAttribute('aria-pressed',String(favourites.has(id)));button.setAttribute('aria-label',favourites.has(id)?'Unsave this piece':'Save this piece');
   }
-  function closeLightbox() {
-    lightbox.classList.remove("open");
-    document.body.style.overflow = "";
-  }
-  lightboxClose.addEventListener("click", closeLightbox);
-  lightbox.addEventListener("click", (e) => { if (e.target === lightbox) closeLightbox(); });
-  lightboxAddBtn.addEventListener("click", () => {
-    if (lightboxProductId) {
-      addToCart(lightboxProductId);
-      closeLightbox();
-      openDrawer();
-    }
-  });
+}
+function addToOrder(id) {
+  if(!productById.has(id))return;
+  order[id]=Math.min(999,(order[id] || 0)+1);persist('pp-order-v2',order);updateOrder();toast('Added to your order list. A lovely choice.');
+}
+function updateOrder() {
+  const entries=Object.entries(order);
+  const count=entries.reduce((sum,[,qty])=>sum+qty,0);
+  $('#bag-count').textContent=count;$('#bag-toggle').setAttribute('aria-label',`Open order list, ${count} ${count===1?'piece':'pieces'}`);
+  $('#order-form').hidden=!entries.length;
+  $('#order-items').innerHTML=entries.length ? entries.map(([id,quantity]) => {const p=productById.get(id);return `<article class="order-item"><img src="${escapeHTML(p.image)}" alt="${escapeHTML(p.title)}"><div><h3>${escapeHTML(nameOf(p))}</h3><p>${id} · ${escapeHTML(priceOf(p))}</p><div class="quantity-actions"><button data-quantity="${id}" data-change="-1" aria-label="Decrease quantity of ${escapeHTML(nameOf(p))}">−</button><span aria-label="Quantity ${quantity}">${quantity}</span><button data-quantity="${id}" data-change="1" aria-label="Increase quantity of ${escapeHTML(nameOf(p))}" ${quantity>=999?'disabled':''}>+</button><button class="remove-item" data-remove="${id}">Remove</button></div></div></article>`;}).join('') : '<div class="empty-order"><span aria-hidden="true">✿</span><h3>Your little collection starts here.</h3><p>Add a piece that catches your heart.</p><button class="button primary" data-close>Explore the collection</button></div>';
+}
+$('#bag-toggle').addEventListener('click', () => {updateOrder();$('#order-dialog').showModal();});
+function whatsApp(message) {window.open(`https://wa.me/919448482206?text=${encodeURIComponent(message)}`,'_blank','noopener,noreferrer');}
+$('#order-form').addEventListener('submit',event => {
+  event.preventDefault();if(!Object.keys(order).length)return;
+  const data=new FormData(event.target);
+  const list=Object.entries(order).map(([id,qty])=>`${qty} × ${productById.get(id).title} (${id})`).join('\n');
+  whatsApp(`Hello Preserved Petals! I’d love a quote for:\n\n${list}\n\nName: ${data.get('name')}\nWhatsApp: ${data.get('phone')}\nDelivery address: ${data.get('address')}\nPersonalisation / date: ${data.get('notes') || 'To discuss'}\n\nPlease confirm the final price, customisation options and delivery date before booking.`);
+});
 
-  // ---------- pricing table ----------
-  function renderPriceTable() {
-    const rows = CATEGORIES.filter((c) => c.price).map(
-      (c) => `<tr><td class="p-name">${escapeHtml(c.name)}</td><td class="p-val">${escapeHtml(c.price)}</td></tr>`
-    ).join("");
-    priceTable.innerHTML = `
-      <thead><tr><th>Product</th><th style="text-align:right">Starting price</th></tr></thead>
-      <tbody>${rows}</tbody>
-    `;
-  }
+function openEnquiry(mode='custom', productId=null) {
+  enquiryMode=mode;$('#product-dialog').close();
+  const corporate=mode==='corporate';
+  $('#enquiry-form').reset();
+  $('#enquiry-eyebrow').textContent=corporate?'THOUGHTFUL BEYOND BUSINESS':'MADE WITH MEANING';
+  $('#enquiry-title').textContent=corporate?'Gifts that mean business.':'Let’s make it personal.';
+  $('#enquiry-description').textContent=corporate?'Share your brief. We’ll help you find the right pieces for your people.':'Share a little about your idea. We’ll talk through the details on WhatsApp.';
+  $$('.corporate-field').forEach(el=>el.hidden=!corporate);
+  if(corporate)$('#enquiry-form [name=occasion]').value='Team or client gifts';
+  if(productId){const p=productById.get(productId);if(p)$('#enquiry-form [name=idea]').value=`I'd like to personalise ${p.title} (${p.id}). `;}
+  $('#enquiry-dialog').showModal();
+}
+$('#enquiry-form [name=date]').min=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+$('#enquiry-form').addEventListener('submit',event=>{
+  event.preventDefault();const data=new FormData(event.target);
+  whatsApp(`Hello Preserved Petals! I have a ${enquiryMode==='corporate'?'corporate gifting':'personalised gift'} enquiry.\n\nName: ${data.get('name')}${enquiryMode==='corporate'?`\nCompany: ${data.get('company') || 'To discuss'}`:''}\nOccasion: ${data.get('occasion')}\nQuantity: ${data.get('quantity')}\nBudget per gift: ${data.get('budget') || 'To discuss'}\nNeeded by: ${data.get('date') || 'Flexible'}\n\nMy idea: ${data.get('idea')}\n\nPlease share suitable options, a quote and availability.`);
+});
+$$('dialog').forEach(dialog=>{
+  dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});
+});
 
-  // ---------- misc ----------
-  function showToast(text) {
-    toastEl.textContent = text;
-    toastEl.classList.add("show");
-    clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2200);
-  }
+function setTheme(theme, announce=false){
+  if(!['botanical','atelier','modern'].includes(theme))theme='botanical';
+  document.documentElement.dataset.theme=theme;persist('pp-theme-v2',theme);
+  $$('[data-theme-choice]').forEach(button=>{const active=button.dataset.themeChoice===theme;button.classList.toggle('selected',active);button.setAttribute('aria-pressed',String(active));});
+  $('meta[name=theme-color]').content={botanical:'#344c3c',atelier:'#6b3a4e',modern:'#214a62'}[theme];
+  if(announce)toast(`${theme[0].toUpperCase()+theme.slice(1)} style selected.`);
+}
+document.addEventListener('click',event=>{
+  const button=event.target.closest('button');if(!button)return;
+  if(button.hasAttribute('data-close')){button.closest('dialog')?.close();return;}
+  if(button.dataset.product){showProduct(button.dataset.product);return;}
+  if(button.dataset.save){saveProduct(button.dataset.save);return;}
+  if(button.dataset.add){addToOrder(button.dataset.add);return;}
+  if(button.dataset.group){selectGroup(button.dataset.group);return;}
+  if(button.dataset.occasion){selectGroup(button.dataset.occasion,true);return;}
+  if(button.dataset.open){openEnquiry(button.dataset.open);return;}
+  if(button.dataset.customProduct){openEnquiry('custom',button.dataset.customProduct);return;}
+  if(button.dataset.themeChoice){setTheme(button.dataset.themeChoice,true);return;}
+  if(button.dataset.quantity){const id=button.dataset.quantity;const next=(order[id]||0)+Number(button.dataset.change);if(next<=0)delete order[id];else order[id]=Math.min(999,next);persist('pp-order-v2',order);updateOrder();const nextButton=$(`[data-quantity="${id}"][data-change="${button.dataset.change}"]`);nextButton?.focus();return;}
+  if(button.dataset.remove){delete order[button.dataset.remove];persist('pp-order-v2',order);updateOrder();$('#order-title').setAttribute('tabindex','-1');$('#order-title').focus();return;}
+  if(button.id==='empty-reset')resetFilters();
+});
 
-  copyUpiBtn.addEventListener("click", () => {
-    const upi = document.getElementById("upiId").textContent.trim();
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(upi).then(() => showToast("UPI ID copied")).catch(() => {});
-    } else {
-      showToast("Copy this UPI ID: " + upi);
-    }
-  });
-
-  function zeroPad(n, width) {
-    let s = String(n);
-    while (s.length < width) s = "0" + s;
-    return s;
-  }
-
-  function escapeHtml(str) {
-    return String(str).replace(/[&<>"']/g, (m) => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    }[m]));
-  }
-
-  // ---------- header shadow on scroll ----------
-  const header = document.getElementById("siteHeader");
-  window.addEventListener("scroll", () => {
-    header.style.boxShadow = window.scrollY > 8 ? "0 2px 10px rgba(24,36,23,0.08)" : "none";
-  });
-
-  // ---------- init ----------
-  renderChips();
-  renderGrid();
-  renderCart();
-  renderPriceTable();
-})();
+const priceRows=[['bangles','Bangles','From ₹99'],['bookmarks','Flower bookmarks','From ₹120'],['hair-combs','Floral hair combs','From ₹120'],['rakhi','Handcrafted rakhi','From ₹150'],['coasters','Coasters · set of two','From ₹400'],['chess-sets','Chess board & pieces','Full set from ₹1,500']];
+$('#pricing-list').innerHTML=priceRows.map(([category,label,price])=>`<div class="pricing-row"><button data-price-category="${category}">${label}</button><span>${price}</span></div>`).join('')+'<p class="small-note">Starting prices are indicative. Personalisation, flower type, size, packaging and detailing affect the final quote.</p>';
+$$('[data-price-category]').forEach(button=>button.addEventListener('click',()=>{group='all';$('#category').value=button.dataset.priceCategory;$('#search').value='';pageSize=12;renderCollection();$('#collection').scrollIntoView({behavior:'smooth'});}));
+setTheme(readStorage('pp-theme-v2','botanical'));renderCollection();updateOrder();
