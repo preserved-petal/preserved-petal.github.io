@@ -6,6 +6,7 @@ Live website: https://preserved-petal.github.io/
 
 ## Features
 
+- Silent looping hero video with pause/play, still-poster fallback and reduced-motion support.
 - Botanical, Atelier and Modern visual styles, selectable in the footer.
 - All 87 original product records and reference photographs.
 - Search, category and occasion filters, starting-price sorting and progressive browsing.
@@ -27,7 +28,8 @@ No build step or runtime dependencies are required.
 - `css/style.css`: responsive layout and three visual themes.
 - `js/products.js`: original catalogue and category data.
 - `js/app.js`: discovery, saved pieces, order list, enquiries and theme switching.
-- `images/`: original product photographs.
+- `images/`: original product photographs and the hero-video poster.
+- `videos/preserved-petals-hero.mp4`: web-optimised silent copy of the owner-supplied floral video.
 - `favicon.svg`: floral brand icon.
 - `qa.cjs`: browser checks for the main customer journeys.
 

@@ -178,3 +178,43 @@ const priceRows=[['bangles','Bangles','From ₹99'],['bookmarks','Flower bookmar
 $('#pricing-list').innerHTML=priceRows.map(([category,label,price])=>`<div class="pricing-row"><button data-price-category="${category}">${label}</button><span>${price}</span></div>`).join('')+'<p class="small-note">Starting prices are indicative. Personalisation, flower type, size, packaging and detailing affect the final quote.</p>';
 $$('[data-price-category]').forEach(button=>button.addEventListener('click',()=>{group='all';$('#category').value=button.dataset.priceCategory;$('#search').value='';pageSize=12;renderCollection();$('#collection').scrollIntoView({behavior:'smooth'});}));
 setTheme(readStorage('pp-theme-v2','botanical'));renderCollection();updateOrder();
+
+// Hero motion is optional. Reduced-motion visitors start on the still poster.
+(() => {
+  const video = document.getElementById('hero-video');
+  const toggle = document.getElementById('hero-video-toggle');
+  if (!video || !toggle) return;
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  video.muted = true;
+  video.controls = false;
+  toggle.hidden = false;
+  let userPaused = false;
+  let resumeWhenVisible = false;
+  const update = () => { toggle.textContent = video.paused ? 'Play video' : 'Pause video'; };
+  const play = () => {
+    video.play().then(update).catch(update);
+  };
+  toggle.addEventListener('click', () => {
+    userPaused = !video.paused;
+    resumeWhenVisible = false;
+    if (video.paused) play(); else video.pause();
+  });
+  video.addEventListener('play', update);
+  video.addEventListener('pause', update);
+  video.addEventListener('error', () => {
+    toggle.hidden = true;
+    video.controls = true;
+  });
+  motion.addEventListener('change', () => {
+    video.autoplay = !motion.matches;
+    if (motion.matches) { resumeWhenVisible = false; video.pause(); }
+    else if (!userPaused && !document.hidden) play();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { resumeWhenVisible = !video.paused; video.pause(); }
+    else if (resumeWhenVisible && !motion.matches && !userPaused) { resumeWhenVisible = false; play(); }
+  });
+  video.autoplay = !motion.matches;
+  if (!motion.matches && !document.hidden) play();
+  update();
+})();
