@@ -23,3 +23,6 @@ html[data-theme=modern]{--ink:#172c3a;--muted:#5d6c77;--accent:#214a62;--soft:#e
 
 /* Owner-supplied circular logo beside the header and footer wordmarks. */
 .brand-logo{display:block;width:60px;height:60px;flex-shrink:0;border-radius:50%;object-fit:cover}@media(max-width:600px){.brand-logo{width:44px;height:44px}}@media(max-width:380px){.brand-logo{width:34px;height:34px}}
+
+/* Replace the former text-and-flower badge with the supplied logo. */
+.craft-stamp.craft-logo{display:block;object-fit:cover;border:0;outline:0;background:transparent;transform:none}
